@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Enigma da Lâmpada de Neon</title>
+    <style>
+        body {
+            background-color: #0d0e15;
+            color: #00ffcc;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: #151823;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.2);
+            border: 1px solid #00ffcc;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff007f;
+            text-shadow: 0 0 10px #ff007f;
+            margin-bottom: 30px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #e0e0e0;
+            min-height: 80px;
+        }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            background-color: transparent;
+            color: #00ffcc;
+            border: 2px solid #00ffcc;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #00ffcc;
+            color: #0d0e15;
+            box-shadow: 0 0 15px #00ffcc;
+        }
+
+        .btn-danger {
+            color: #ff007f;
+            border-color: #ff007f;
+        }
+
+        .btn-danger:hover {
+            background-color: #ff007f;
+            color: #0d0e15;
+            box-shadow: 0 0 15px #ff007f;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Neon.exe</h1>
+    
+    <p id="story-text">Você é um jovem programador que acabou de baixar um jogo misterioso chamado Neon.exe. Ao iniciar o jogo, a tela do seu computador apaga e uma única mensagem aparece: "Decida rápido. O tempo está correndo." Duas portas virtuais surgem na tela.</p>
+    
+    <div id="choice-buttons" class="btn-container">
+        </div>
+</div>
+
+<script>
+    // Estrutura de dados do fluxograma (Nós da história)
+    const storyNodes = {
+        inicio: {
+            text: 'Você é um jovem programador que acabou de baixar um jogo misterioso chamado Neon.exe. Ao iniciar o jogo, a tela do seu computador apaga e uma única mensagem aparece: "Decida rápido. O tempo está correndo." Duas portas virtuais surgem na tela.',
+            choices: [
+                { text: 'Entrar pela Porta Azul (Lógica)', nextNode: 'passo2' },
+                { text: 'Entrar pela Porta Vermelha (Caos)', nextNode: 'passo3' }
+            ]
+        },
+        passo2: {
+            text: 'A sala é um labirinto de dados. Na parede, há um enigma matemático brilhando em código binário. Para abrir a próxima porta, você precisa resolver o padrão ou tentar hackear o sistema.',
+            choices: [
+                { text: 'Decifrar o enigma usando lógica', nextNode: 'passo4' },
+                { text: 'Forçar a entrada com script de força bruta', nextNode: 'passo5' }
+            ]
+        },
+        passo3: {
+            text: 'Você cai em uma arena cheia de falhas gráficas (glitches). Um avatar gigante feito de pixels corrompidos surge e avança em sua direção. Você não tem armas, apenas o cenário.',
+            choices: [
+                { text: 'Correr para o feixe de laser no centro', nextNode: 'passo4' },
+                { text: 'Tentar conversar pelo chat do jogo', nextNode: 'passo5' }
+            ]
+        },
+        passo4: {
+            text: 'Sua escolha anterior funcionou! O sistema se estabiliza e revela o núcleo do jogo: um grande botão dourado escrito "FINALIZAR". Mas há um aviso: "Um clique salva o seu progresso, dois cliques deletam tudo".',
+            choices: [
+                { text: 'Clicar apenas uma vez e aguardar', nextNode: 'vitoria' },
+                { text: 'Clicar duas vezes rapidamente para garantir', nextNode: 'derrota' }
+            ]
+        },
+        passo5: {
+            text: 'Sua ação gerou uma instabilidade crítica. O jogo trava, a tela pisca em azul e uma mensagem de erro fatal aparece. O sistema foi corrompido antes que você pudesse agir.',
+            choices: [
+                { text: 'Ver resultado', nextNode: 'derrota' }
+            ]
+        },
+        vitoria: {
+            text: '🏆 [VÍTÓRIA] A tela do computador brilha intensamente e volta ao normal. O jogo Neon.exe desaparece, deixando em sua área de trabalho um arquivo chamado certificado_mestre.txt. Você desvendou o mistério e venceu o sistema!',
+            choices: [
+                { text: 'Jogar Novamente', nextNode: 'inicio', isReset: true }
+            ]
+        },
+        derrota: {
+            text: '❌ [DERROTA] A tela fica completamente preta. Um som de bipe ecoa e o computador reinicia sozinho. Quando o sistema volta, seu papel de parede foi trocado por uma imagem de um rosto rindo e a frase: "Tente novamente se tiver coragem".',
+            choices: [
+                { text: 'Tentar Novamente', nextNode: 'inicio', isReset: true }
+            ]
+        }
+    };
+
+    const textElement = document.getElementById('story-text');
+    const buttonContainer = document.getElementById('choice-buttons');
+
+    // Função principal para renderizar o estado atual do fluxograma
+    function showNode(nodeKey) {
+        const node = storyNodes[nodeKey];
+        textElement.innerText = node.text;
+
+        // Limpa os botões antigos
+        while (buttonContainer.firstChild) {
+            buttonContainer.removeChild(buttonContainer.firstChild);
+        }
+
+        // Cria os novos botões de escolha
+        node.choices.forEach(choice => {
+            const button = document.createElement('button');
+            button.innerText = choice.text;
+            
+            // Adiciona uma cor diferente para botões de recomeçar ou derrota
+            if (choice.isReset) {
+                button.classList.add('btn-danger');
+            }
+
+            button.addEventListener('click', () => showNode(choice.nextNode));
+            buttonContainer.appendChild(button);
+        });
+    }
+
+    // Inicia o jogo no nó 'inicio'
+    showNode('inicio');
+</script>
+
+</body>
+</html>
